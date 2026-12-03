@@ -99,13 +99,13 @@ listenEvent(widgetName, "init", null, false, async (args: GaufreWidgetArgs) => {
                 `<ul role="list" id="services-grid" style="display: none;"></ul>` +
             `</div>` +
             `<div id="more-apps" style="display: none;">` +
+                `<ul role="list" id="more-services-grid"></ul>` +
                 `<div id="show-more-container">` +
                     `<button type="button" id="show-more-button">` +
                         `<span id="show-more-chevron" aria-hidden="true">${chevronDownwardSvg}</span>` +
                         `<span id="show-more-text">${viewMoreLabel}</span>` +
                     `</button>` +
                 `</div>` +
-                `<ul role="list" id="more-services-grid"></ul>` +
             `</div>` +
             `<div id="error" style="display: none;"></div>` +
         `</div>` +

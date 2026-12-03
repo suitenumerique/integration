@@ -162,7 +162,7 @@
   padding: 16px;
   background: transparent;
   display: flex;
-  flex-direction: column-reverse;
+  flex-direction: column;
 }
 
 #more-services-grid {
