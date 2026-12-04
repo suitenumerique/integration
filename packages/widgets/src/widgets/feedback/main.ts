@@ -76,7 +76,7 @@ listenEvent(widgetName, "init", null, false, async (args: FeedbackWidgetArgs) =>
 
   /* prettier-ignore */
   const htmlContent =
-    `<div id="wrapper">` +
+    `<div id="wrapper" role="dialog" aria-labelledby="title">` +
       `<div id="header">` +
         `<h6 id="title"></h6>` +
         `<button id="close">&times;</button>` +
@@ -89,11 +89,12 @@ listenEvent(widgetName, "init", null, false, async (args: FeedbackWidgetArgs) =>
           `<button type="submit" id="submit"></button>` +
         `</form>` +
         `<div id="error" aria-live="polite" role="status"></div>` +
-        `<div aria-live="polite" role="status" id="success">` +
+        `<div id="success">` +
           `<i aria-hidden="true">✔</i>` +
           `<p id="success-text"></p>` +
           `<p id="success-text2"></p>` +
         `</div>` +
+        `<div id="success-status" class="sr-only" aria-live="polite" role="status"></div>` +
       `</div>` +
     `</div>`;
 
@@ -114,6 +115,7 @@ listenEvent(widgetName, "init", null, false, async (args: FeedbackWidgetArgs) =>
   const successDiv = $<HTMLDivElement>("#success")!;
   const successTextP = $<HTMLParagraphElement>("#success-text")!;
   const successText2P = $<HTMLParagraphElement>("#success-text2")!;
+  const successStatus = $<HTMLDivElement>("#success-status")!;
 
   wrapper.style.bottom = 20 + (args.bottomOffset || 0) + "px";
   wrapper.style.right = 20 + (args.rightOffset || 0) + "px";
@@ -162,15 +164,18 @@ listenEvent(widgetName, "init", null, false, async (args: FeedbackWidgetArgs) =>
       if (!retData.success) throw new Error(retData.detail || "Unknown error");
 
       form.remove();
+      closeBtn.focus();
       successDiv.style.display = "flex";
+      successTextP.textContent = successText;
+      successText2P.textContent = successText2;
+      // #success is display:none until send, and the sentences live in child paragraphs.
+      // That update is not announced. #success-status is already in the page and gets the
+      // text directly, the same way #error does.
       requestAnimationFrame(() => {
-        // This RAF call allows screen readers to register the aria-live area
-        successTextP.textContent = successText;
-        successText2P.textContent = successText2;
+        successStatus.textContent = successText2 ? `${successText} ${successText2}` : successText;
       });
     } catch (error) {
-      errorDiv.style.display = "block";
-      errorDiv.textContent = "⚠ " + (error instanceof Error ? error.message : "Unknown error");
+      errorDiv.textContent = error instanceof Error ? error.message : "Unknown error";
     }
   });
 
